@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocalis — Your Voice Tutor</title>
+<meta name="description" content="An interactive voice-and-visual tutor that explains any topic out loud, draws it on a living chalkboard, and answers your doubts mid-lesson.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="bg-aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">
+      <svg viewBox="0 0 40 40" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2" opacity="0.35"/>
+        <path d="M20 6 L20 34 M6 20 L34 20" stroke="currentColor" stroke-width="1.4" opacity="0.25"/>
+        <circle cx="20" cy="20" r="7" fill="currentColor"/>
+      </svg>
+    </span>
+    <span class="brand-name">Vocalis</span>
+    <span class="brand-tag">voice tutor</span>
+  </div>
+  <div class="topbar-actions">
+    <span class="mic-support-pill" id="supportPill">checking mic support…</span>
+    <button class="btn-ghost" id="settingsBtn" title="Optional: connect an AI key for open-topic lessons">⚙ Settings</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= HERO / SEARCH ================= -->
+  <section class="hero" id="heroSection">
+    <div class="hero-decor" aria-hidden="true">
+      <span class="decor d1">🧪</span>
+      <span class="decor d2">π</span>
+      <span class="decor d3">🪐</span>
+      <span class="decor d4">∑</span>
+      <span class="decor d5">🌿</span>
+      <span class="decor d6">⚡</span>
+    </div>
+    <p class="eyebrow">01 — pick something to learn</p>
+    <h1>Learn out loud.<br><span class="hero-accent">Watch it unfold.</span></h1>
+    <p class="hero-sub">Vocalis explains a topic sentence by sentence, sketches it live on a glowing chalkboard as it talks, and pauses to answer your doubts the moment you raise them — then picks the lesson back up.</p>
+
+    <form id="searchForm" class="search-bar" autocomplete="off">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="topicInput" type="text" placeholder="Ask Vocalis to teach you something… e.g. Photosynthesis" />
+      <button type="submit" class="btn-primary">Teach me</button>
+    </form>
+
+    <div class="chip-row" id="chipRow" aria-label="Suggested topics"></div>
+  </section>
+
+  <!-- ================= STAGE ================= -->
+  <section class="stage" id="stageSection" hidden>
+
+    <div class="stage-grid">
+
+      <!-- Chalkboard / "video" panel -->
+      <div class="chalk-panel">
+        <div class="chalk-header">
+          <span class="chalk-eyebrow" id="stageSubject">Subject</span>
+          <h2 id="stageTitle">Topic title</h2>
+        </div>
+
+        <div class="chalkboard-wrap">
+          <canvas id="chalkboard" width="960" height="540" aria-label="Animated lesson diagram"></canvas>
+          <div class="chalk-vignette" aria-hidden="true"></div>
+
+          <div class="listening-overlay" id="listeningOverlay" hidden>
+            <div class="listening-ring"></div>
+            <p>Listening for your question…</p>
+          </div>
+        </div>
+
+        <div class="segment-dots" id="segmentDots"></div>
+
+        <p class="caption" id="captionText">Choose a topic above to begin the lesson.</p>
+      </div>
+
+      <!-- Side control panel -->
+      <aside class="control-panel">
+
+        <div class="avatar-block">
+          <div class="orb" id="orb">
+            <div class="orb-core"></div>
+            <div class="bars" id="orbBars"></div>
+          </div>
+          <p class="orb-state" id="orbState">Idle</p>
+        </div>
+
+        <div class="controls-row">
+          <button class="ctrl-btn" id="playPauseBtn" title="Play / Pause">
+            <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="ctrl-btn" id="replayBtn" title="Replay this sentence">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+          </button>
+          <button class="ctrl-btn doubt-btn" id="doubtBtn" title="Ask a doubt">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 18h.01"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.7-2.5 2-2.5 4"/><circle cx="12" cy="12" r="9"/></svg>
+            <span>Ask a doubt</span>
+          </button>
+        </div>
+
+        <form class="doubt-type-form" id="doubtTypeForm" hidden>
+          <input type="text" id="doubtTypeInput" placeholder="Type your question instead…" />
+          <button type="submit">Ask</button>
+        </form>
+
+        <div class="sliders">
+          <label>Voice speed
+            <input type="range" id="rateSlider" min="0.7" max="1.3" step="0.05" value="1" />
+          </label>
+          <label>Voice pitch
+            <input type="range" id="pitchSlider" min="0.7" max="1.3" step="0.05" value="1" />
+          </label>
+        </div>
+
+        <div class="transcript" id="transcript" aria-live="polite">
+          <p class="transcript-empty">Your lesson transcript and doubts will appear here.</p>
+        </div>
+
+        <button class="btn-ghost full-width" id="newTopicBtn">← Choose another topic</button>
+      </aside>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Vocalis runs entirely in your browser using the Web Speech API — nothing you say is uploaded anywhere. Works best in Chrome or Edge on desktop.</p>
+</footer>
+
+<!-- ================= SETTINGS MODAL ================= -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal">
+    <h3>Optional: Open‑topic AI mode</h3>
+    <p>By default Vocalis teaches the built‑in lesson library fully offline. If you run the small proxy server included in <code>/server</code> (see README), you can turn on AI mode here to have Vocalis generate a lesson &amp; answer doubts for <em>any</em> topic.</p>
+    <label class="modal-field">
+      Proxy server URL
+      <input type="text" id="proxyUrlInput" placeholder="http://localhost:8787" />
+    </label>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="closeSettings">Cancel</button>
+      <button class="btn-primary" id="saveSettings">Save</button>
+    </div>
+    <p class="modal-status" id="aiStatus">AI mode: off</p>
+  </div>
+</div>
+
+<script src="js/topics.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/aiIntegration.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
